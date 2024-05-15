@@ -297,6 +297,10 @@ void doDeepSleep(uint32_t msecToWake, bool skipPreflight = false, bool skipSaveN
         gpio_hold_en((gpio_num_t)BUTTON_PIN);
     }
 #endif
+#ifdef TOUCH_CS
+    pinMode(TOUCH_CS, INPUT_PULLUP);
+    gpio_hold_en((gpio_num_t)TOUCH_CS);
+#endif
 #ifdef SENSECAP_INDICATOR
     // Portexpander definition does not pass GPIO_IS_VALID_OUTPUT_GPIO
     pinMode(LORA_CS, OUTPUT);
