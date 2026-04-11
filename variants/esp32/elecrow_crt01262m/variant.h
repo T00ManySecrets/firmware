@@ -15,6 +15,7 @@
 
 // Display
 #define HAS_SCREEN 1
+#define USE_TFTDISPLAY 1
 #define ST7735S 1
 #define ST7735_CS 2
 #define ST7735_RS 4   // DC
