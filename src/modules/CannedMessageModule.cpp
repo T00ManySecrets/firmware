@@ -1485,7 +1485,12 @@ void CannedMessageModule::drawKeyboard(OLEDDisplay *display, OLEDDisplayUiState 
 
     int xOffset = 0;
 
+// Elecrow-CRT01262M: screen too small, start keyboard higher
+#ifdef PRIVATE_HW
+    int yOffset = 36;
+#else
     int yOffset = 56;
+#endif
 
     display->setTextAlignment(TEXT_ALIGN_LEFT);
 
@@ -1496,7 +1501,12 @@ void CannedMessageModule::drawKeyboard(OLEDDisplay *display, OLEDDisplayUiState 
     display->drawStringMaxWidth(0, 0, display->getWidth(),
                                 cannedMessageModule->drawWithCursor(cannedMessageModule->freetext, cannedMessageModule->cursor));
 
+// Elecrow-CRT01262M: use small font for tiny screen
+#ifdef PRIVATE_HW
+    display->setFont(FONT_SMALL);
+#else
     display->setFont(FONT_MEDIUM);
+#endif
 
     int cellHeight = round((display->height() - 64) / outerSize);
 
@@ -1531,7 +1541,14 @@ void CannedMessageModule::drawKeyboard(OLEDDisplay *display, OLEDDisplayUiState 
 #endif
             this->keyboard[this->charSet][outerIndex][innerIndex] = updatedLetter;
 
+// Elecrow-CRT01262M: smaller scale for special keys, better centering offset
+#ifdef PRIVATE_HW
+            constexpr float specialKeyScale = 0.5;
+            float characterOffset = ((cellWidth / 2) - (letter.width / 2)) + 4;
+#else
+            constexpr float specialKeyScale = 1.2;
             float characterOffset = ((cellWidth / 2) - (letter.width / 2));
+#endif
 
             if (letter.character == "⇧") {
                 if (this->shift) {
@@ -1539,13 +1556,13 @@ void CannedMessageModule::drawKeyboard(OLEDDisplay *display, OLEDDisplayUiState 
 
                     display->setColor(OLEDDISPLAY_COLOR::BLACK);
 
-                    drawShiftIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, 1.2);
+                    drawShiftIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, specialKeyScale);
 
                     display->setColor(OLEDDISPLAY_COLOR::WHITE);
                 } else {
                     display->drawRect(xOffset, yOffset, cellWidth, cellHeight);
 
-                    drawShiftIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, 1.2);
+                    drawShiftIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, specialKeyScale);
                 }
             } else if (letter.character == "⌫") {
                 if (this->highlight == letter.character[0]) {
@@ -1553,7 +1570,7 @@ void CannedMessageModule::drawKeyboard(OLEDDisplay *display, OLEDDisplayUiState 
 
                     display->setColor(OLEDDISPLAY_COLOR::BLACK);
 
-                    drawBackspaceIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, 1.2);
+                    drawBackspaceIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, specialKeyScale);
 
                     display->setColor(OLEDDISPLAY_COLOR::WHITE);
 
@@ -1561,20 +1578,26 @@ void CannedMessageModule::drawKeyboard(OLEDDisplay *display, OLEDDisplayUiState 
                 } else {
                     display->drawRect(xOffset, yOffset, cellWidth, cellHeight);
 
-                    drawBackspaceIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, 1.2);
+                    drawBackspaceIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, specialKeyScale);
                 }
             } else if (letter.character == "↵") {
                 display->drawRect(xOffset, yOffset, cellWidth, cellHeight);
 
-                drawEnterIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, 1.7);
+                drawEnterIcon(display, xOffset + characterOffset, yOffset + yCorrection + 5, specialKeyScale);
             } else {
                 if (this->highlight == letter.character[0]) {
                     display->fillRect(xOffset, yOffset, cellWidth, cellHeight);
 
                     display->setColor(OLEDDISPLAY_COLOR::BLACK);
 
+// Elecrow-CRT01262M: kludge to fit spacebar label in narrow box
+#ifdef PRIVATE_HW
+                    display->drawString(xOffset + characterOffset + (letter.character == " " ? 10 : 0), yOffset + yCorrection,
+                                        letter.character == " " ? "space" : letter.character);
+#else
                     display->drawString(xOffset + characterOffset, yOffset + yCorrection,
                                         letter.character == " " ? "space" : letter.character);
+#endif
 
                     display->setColor(OLEDDISPLAY_COLOR::WHITE);
 
@@ -1582,8 +1605,14 @@ void CannedMessageModule::drawKeyboard(OLEDDisplay *display, OLEDDisplayUiState 
                 } else {
                     display->drawRect(xOffset, yOffset, cellWidth, cellHeight);
 
+// Elecrow-CRT01262M: kludge to fit spacebar label in narrow box
+#ifdef PRIVATE_HW
+                    display->drawString(xOffset + characterOffset + (letter.character == " " ? 10 : 0), yOffset + yCorrection,
+                                        letter.character == " " ? "space" : letter.character);
+#else
                     display->drawString(xOffset + characterOffset, yOffset + yCorrection,
                                         letter.character == " " ? "space" : letter.character);
+#endif
                 }
             }
         }
